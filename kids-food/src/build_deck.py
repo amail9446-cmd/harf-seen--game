@@ -17,7 +17,9 @@ from pptx.oxml.ns import qn
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PNG, SND, BG = ROOT / "assets/png", ROOT / "assets/snd", ROOT / "assets/bg"
 BG.mkdir(exist_ok=True)
-OUT = ROOT / "ما_هو_الغذاء_وما_أهميته.pptx"
+import os
+BASIC = os.environ.get("BASIC") == "1"   # basic build: no sounds
+OUT = ROOT / ("food-lesson-basic.pptx" if BASIC else "food-lesson.pptx")
 FONT = "Arial"
 TEACHER = "إعداد المعلمة: زينه القرني"
 
@@ -183,7 +185,7 @@ class Anim:
                     f'<p:by x="125000" y="125000"/></p:animScale>')
         else: raise ValueError(kind)
         sub_tn = ""
-        if snd:
+        if snd and not BASIC:
             rid = self._rid(snd)
             sub_tn = (f'<p:subTnLst><p:audio><p:cMediaNode vol="80000"><p:cTn id="{self._id()}" display="0" masterRel="sameClick"><p:stCondLst><p:cond evt="begin" delay="0"><p:tn val="{cid}"/></p:cond></p:stCondLst>'
                       f'<p:endCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:endCondLst></p:cTn>'
